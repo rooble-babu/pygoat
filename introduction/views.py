@@ -923,8 +923,10 @@ def ssrf_lab(request):
             file=request.POST["blog"]
             try :
                 dirname = os.path.dirname(__file__)
-                filename = os.path.join(dirname, file)
-                file = open(filename,"r")
+                safe_path = os.path.normpath(os.path.join(dirname, file))
+                if not safe_path.startswith(dirname + os.sep):
+                    return render(request, 'Lab/ssrf/ssrf_lab.html', {'blog': 'Invalid file path'})
+                file = open(safe_path,"r")
                 data = file.read()
                 return render(request,"Lab/ssrf/ssrf_lab.html",{"blog":data})
             except:
